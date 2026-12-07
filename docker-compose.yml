@@ -10,6 +10,31 @@ services:
       - "host.docker.internal:host-gateway"
     depends_on:
       - legacy-php
+      - payment-service
+
+  payment-service:
+    build:
+      context: ./payment-service
+      dockerfile: Dockerfile
+    container_name: go-payment-service
+    environment:
+      HTTP_PORT: "8081"
+      MYSQL_DSN: "app:app@tcp(mysql:3306)/payments_db?parseTime=true&loc=UTC"
+      REDIS_ADDR: "redis:6379"
+      KAFKA_BROKERS: "redpanda:9092"
+      KAFKA_TOPIC: "payments.events"
+      OUTBOX_POLL_INTERVAL: "1s"
+      OUTBOX_BATCH_SIZE: "20"
+      OUTBOX_MAX_ATTEMPTS: "5"
+    ports:
+      - "8081:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
 
   legacy-php:
     image: php:8.3-cli-alpine
