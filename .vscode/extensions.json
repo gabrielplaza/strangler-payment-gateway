@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "golang.go",
+    "ms-azuretools.vscode-docker",
+    "eamodio.gitlens",
+    "vivaxy.vscode-conventional-commits",
+    "redhat.vscode-yaml",
+    "42crunch.vscode-openapi",
+    "bierner.markdown-mermaid",
+    "usernamehw.errorlens",
+    "cweijan.vscode-database-client2",
+    "bmewburn.vscode-intelephense-client"
+  ]
+}

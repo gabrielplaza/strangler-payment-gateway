@@ -19,7 +19,9 @@ coverage.txt
 
 # IDE and OS files
 .idea/
-.vscode/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
 *.swp
 .DS_Store
 Thumbs.db
