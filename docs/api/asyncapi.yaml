@@ -1,0 +1,57 @@
+asyncapi: '2.6.0'
+info:
+  title: Payment Events AsyncAPI
+  version: '1.0.0'
+  description: Eventos de domínio publicados pelo Outbox Relay Worker no Kafka.
+channels:
+  payments.events:
+    description: Tópico particionado por aggregate_id (payment_id).
+    subscribe:
+      message:
+        oneOf:
+          - $ref: '#/components/messages/PaymentAuthorized'
+          - $ref: '#/components/messages/PaymentDeclined'
+components:
+  messages:
+    PaymentAuthorized:
+      name: PaymentAuthorized
+      payload:
+        $ref: '#/components/schemas/PaymentEventPayload'
+    PaymentDeclined:
+      name: PaymentDeclined
+      payload:
+        $ref: '#/components/schemas/PaymentEventPayload'
+  schemas:
+    PaymentEventPayload:
+      type: object
+      required:
+        - event_id
+        - event_type
+        - aggregate_id
+        - order_id
+        - amount_cents
+        - currency
+        - occurred_at
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        event_type:
+          type: string
+          enum: [payment.authorized, payment.declined]
+        aggregate_id:
+          type: string
+          format: uuid
+        order_id:
+          type: string
+        amount_cents:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        reason:
+          type: string
+          nullable: true
+        occurred_at:
+          type: string
+          format: date-time

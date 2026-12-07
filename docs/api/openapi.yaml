@@ -1,0 +1,109 @@
+openapi: 3.0.3
+info:
+  title: Payment Gateway Service API
+  version: 1.0.0
+  description: >
+    Microsserviço de autorização de pagamentos extraído do monólito legado via Strangler Fig.
+servers:
+  - url: http://localhost:8080/api/v1
+    description: API Gateway (Nginx Strangler Proxy)
+paths:
+  /payments/authorize:
+    post:
+      summary: Autoriza um pagamento de pedido
+      operationId: authorizePayment
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Chave única gerada pelo cliente para garantir idempotência em retentativas.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorizePaymentRequest'
+      responses:
+        '201':
+          description: Pagamento processado (autorizado ou recusado por regra de negócio).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+        '200':
+          description: Resposta recuperada do cache de idempotência para chave já processada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+        '400':
+          description: Requisição inválida ou Idempotency-Key ausente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Requisição concorrente em processamento para a mesma Idempotency-Key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    AuthorizePaymentRequest:
+      type: object
+      required:
+        - order_id
+        - customer_id
+        - amount_cents
+        - currency
+        - payment_method
+      properties:
+        order_id:
+          type: string
+          example: "ord-2026-0001"
+        customer_id:
+          type: string
+          example: "cust-991"
+        amount_cents:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 15990
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          example: "BRL"
+        payment_method:
+          type: string
+          enum: [CREDIT_CARD, PIX, BOLETO]
+    PaymentResponse:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          format: uuid
+        order_id:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, AUTHORIZED, DECLINED]
+        amount_cents:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
