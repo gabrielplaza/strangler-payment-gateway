@@ -2,8 +2,14 @@ package repository
 
 import (
 	"context"
+	"errors"
 
 	"github.com/gabrielplaza/strangler-payment-gateway/payment-service/internal/domain/entity"
+)
+
+var (
+	ErrPaymentNotFound         = errors.New("payment not found")
+	ErrDuplicateIdempotencyKey = errors.New("duplicate idempotency key")
 )
 
 // PaymentRepository define o contrato de persistência transacional do agregado Payment.
