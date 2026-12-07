@@ -11,6 +11,13 @@ services:
     depends_on:
       - legacy-php
       - payment-service
+      - frontend-vue
+
+  frontend-vue:
+    build:
+      context: ./frontend-vue
+      dockerfile: Dockerfile
+    container_name: strangler-frontend-vue
 
   payment-service:
     build:

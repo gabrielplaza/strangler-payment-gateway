@@ -28,3 +28,6 @@ Thumbs.db
 
 # Docker volumes / local data
 mysql_data/
+
+# Frontend dependencies
+node_modules/
